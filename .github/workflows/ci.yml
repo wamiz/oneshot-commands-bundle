@@ -45,3 +45,25 @@ jobs:
         env:
           SYMFONY_REQUIRE: ${{ matrix.symfony }}
       - run: vendor/bin/pest --coverage --min=100
+
+  # Single check required by the org ruleset automerge-ci-gate (wamiz/.github#45): green only when every
+  # job above succeeded (every cell of the matrix for tests). A job added here must be added to `needs` too.
+  gate:
+    name: CI (gate)
+    needs: [qa, tests]
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job this gate needs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failures=$(jq -r 'to_entries[]
+              | select(.value.result != "success")
+              | "\(.key) ended with \(.value.result)"' <<< "$NEEDS")
+          if [ -n "$failures" ]; then
+              while IFS= read -r line; do echo "::error::$line"; done <<< "$failures"
+              exit 1
+          fi
