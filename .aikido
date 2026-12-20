@@ -1,0 +1,20 @@
+# Modèle du fichier `.aikido` à poser à la racine de chaque dépôt automerge=true
+# (voir README.md). `./open-aikido-prs.sh --apply` ouvre ces PR en brouillon.
+#
+# Auto-merge des PR AutoFix de dépendances seulement, toutes sévérités.
+# SAST, IaC, conteneurs et pentest restent en PR simple, relue par un humain.
+# Ce fichier prime sur l'UI Aikido, où l'auto-merge global est coupé depuis le
+# 20/12 : il embarquait aussi les correctifs SAST écrits par l'IA et le pentest.
+#
+# GitHub ne fusionne qu'avec le check requis `CI (gate)` vert (ruleset d'org
+# automerge-ci-gate) et `allow_auto_merge` actif sur le dépôt.
+#
+# Ne pas poser ce fichier sur `infra` : une fusion y lance terraform apply.
+#
+# Doc : https://help.aikido.dev/autofix-and-remediation/configure/autofix-pr-configuration
+autofix:
+  pr_config:
+    auto_merge:
+      dependency:
+        enabled: true
+        severity: low
